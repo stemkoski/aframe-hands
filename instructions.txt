@@ -1,0 +1,14 @@
+
+open a terminal window in this directory. enter:
+
+python -m http.server 8000 --bind 0.0.0.0
+
+in a second terminal window, enter:
+
+adb reverse tcp:8000 tcp:8000
+
+sets up reverse port forwarding from an Android device to a development machine
+
+then in the Quest Browser, enter:
+    
+localhost:8000

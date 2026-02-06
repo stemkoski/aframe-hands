@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>A-Frame Hand Proximity</title>
+    <script src="https://cdn.jsdelivr.net/npm/aframe@1.7.0/dist/aframe.min.js"></script>
+    <script>
+      AFRAME.registerComponent('hand-proximity', {
+        schema: { radius: { type: 'number', default: 0.25 } },
+        init: function () {
+          this.cubes = Array.from(document.querySelectorAll('.cube'));
+        },
+        tick: function () {
+          // Collect positions of all hand spheres
+          const handSpheres = document.querySelectorAll('.hand-sphere');
+          this.cubes.forEach(cube => {
+            let close = false;
+            handSpheres.forEach(sphere => {
+              const pos = new THREE.Vector3();
+              sphere.object3D.getWorldPosition(pos);
+              if (pos.distanceTo(cube.object3D.position) < this.data.radius) {
+                close = true;
+              }
+            });
+            cube.setAttribute('color', close ? 'green' : 'red');
+          });
+        }
+      });
+    </script>
+  </head>
+  <body>
+    <a-scene
+      xr-mode-ui="enabled: true"
+      webxr="optionalFeatures: hand-tracking"
+      renderer="colorManagement: true"
+      hand-proximity
+    >
+
+      <!-- Camera -->
+      <a-entity camera position="0 1.6 0"></a-entity>
+
+      <!-- Left Hand Sphere -->
+      <a-entity hand-tracking-controls="hand: left">
+        <a-sphere class="hand-sphere" radius="0.10" color="red" opacity="0.5"></a-sphere>
+      </a-entity>
+
+      <!-- Right Hand Sphere -->
+      <a-entity hand-tracking-controls="hand: right">
+        <a-sphere class="hand-sphere" radius="0.10" color="blue" opacity="0.5"></a-sphere>
+      </a-entity>
+
+      <!-- Cubes -->
+      <a-box class="cube" scale="0.5 0.5 0.5" position="-1 1.5 -1" color="red"></a-box>
+      <a-box class="cube" scale="0.5 0.5 0.5" position="0 1.0 -0.5" color="red"></a-box>
+      <a-box class="cube" scale="0.5 0.5 0.5" position="1 1.5 -1" color="red"></a-box>
+
+      <!-- Floor -->
+      <a-plane rotation="-90 0 0" width="10" height="10" color="#222"></a-plane>
+
+    </a-scene>
+  </body>
+</html>

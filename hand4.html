@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>A-Frame 1.7.0 + Handy-Work Pose Color (Simplified)</title>
+  <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+
+  <!-- Handy-Work Standalone ESM Build -->
+  <script type="module">
+    import { update as handyWorkUpdate, loadPose } 
+      from 'https://cdn.jsdelivr.net/npm/handy-work@1.4.0/build/esm/handy-work.standalone.js';
+    
+    // Expose to global scope
+    window.handyWorkUpdate = handyWorkUpdate;
+    window.handyLoadPose = loadPose;
+  </script>
+</head>
+<body>
+  <a-scene webxr="optionalFeatures: hand-tracking">
+
+   <!-- Camera -->
+      <a-entity camera position="0 1.6 0"></a-entity>
+
+      <!-- Left Hand Sphere -->
+      <a-entity hand-tracking-controls="hand: left">
+        <a-sphere class="hand-sphere" radius="0.10" color="red" opacity="0.5"></a-sphere>
+      </a-entity>
+
+      <!-- Right Hand Sphere -->
+      <a-entity hand-tracking-controls="hand: right">
+        <a-sphere class="hand-sphere" radius="0.10" color="blue" opacity="0.5"></a-sphere>
+      </a-entity>
+
+    <a-sphere id="poseSphere" position="0 1.5 -2" radius="0.2" color="red"></a-sphere>
+
+  </a-scene>
+
+  <!--
+  <script>
+    AFRAME.registerComponent('handy-pose-color', {
+      init() {
+        const sphere = document.querySelector('#poseSphere');
+        const POSES = ['fist','flat','point','relax','horns','shaka','vulcan'];
+        const COLORS = { fist:'red', flat:'blue', point:'green', relax:'white', horns:'purple', shaka:'orange', vulcan:'cyan' };
+        const POSE_BASE = 'https://raw.githubusercontent.com/AdaRoseCannon/handy-work/main/poses/';
+
+        // Load all poses
+        POSES.forEach(name => window.handyLoadPose(name, POSE_BASE + name + '.handpose'));
+
+        // Start XR frame loop on session start
+        this.el.sceneEl.renderer.xr.addEventListener('sessionstart', () => {
+          const onXRFrame = (time, frame) => {
+            const session = this.el.sceneEl.renderer.xr.getSession();
+            const refSpace = this.el.sceneEl.renderer.xr.getReferenceSpace();
+
+            window.handyWorkUpdate(session.inputSources, refSpace, frame, hands => {
+              if (!hands || hands.length === 0) {
+                sphere.setAttribute('color','gray');
+                session.requestAnimationFrame(onXRFrame);
+                return;
+              }
+
+              // Pick the best pose across all hands
+              let bestPose = null;
+              let bestConfidence = 0;
+
+              hands.forEach(hand => {
+                if (!hand.poses) return;
+                Object.entries(hand.poses).forEach(([pose, conf]) => {
+                  if (conf > bestConfidence) {
+                    bestConfidence = conf;
+                    bestPose = pose;
+                  }
+                });
+              });
+
+              sphere.setAttribute('color', COLORS[bestPose] || 'gray');
+            });
+
+            session.requestAnimationFrame(onXRFrame);
+          };
+
+          session.requestAnimationFrame(onXRFrame);
+        });
+      }
+    });
+
+    document.querySelector('a-scene').setAttribute('handy-pose-color','');
+  </script>
+-->
+</body>
+</html>

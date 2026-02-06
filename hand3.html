@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene
+      xr-mode-ui="enabled: true"
+      webxr="optionalFeatures: hand-tracking"
+    >
+      <a-box
+        id="box"
+        position="0 1 -2"
+        color="gray">
+      </a-box>
+
+      <!--
+      <a-entity
+        id="leftHand"
+        hand-controls="hand: left"
+        hand-event-color>
+      </a-entity>
+
+      <a-entity
+        id="rightHand"
+        hand-controls="hand: right"
+        hand-event-color>
+      </a-entity>
+      -->
+
+      <a-entity hand-tracking-controls="hand: left"></a-entity>
+
+      <!-- Right Hand Sphere -->
+      <a-entity hand-tracking-controls="hand: right" hand-event-color></a-entity>
+
+
+
+      <a-sky color="#ECECEC"></a-sky>
+    </a-scene>
+
+    <script>
+      AFRAME.registerComponent('hand-event-color', {
+        init: function () {
+          const box = document.querySelector('#box');
+
+          const mapping = {
+            gripdown:      'red',
+            gripup:        'maroon',
+            pointdown:     'orange',
+            pointup:       'gold',
+            thumbdown:     'blue',
+            thumbup:       'lightblue',
+            pointingstart: 'green',
+            pointingend:   'limegreen',
+            pistolstart:   'purple',
+            pistolend:     'violet'
+          };
+
+          Object.entries(mapping).forEach(([eventName, color]) => {
+            this.el.addEventListener(eventName, () => {
+              box.setAttribute('color', color);
+              console.log(`${this.el.id} -> ${eventName}`);
+            });
+          });
+        }
+      });
+    </script>
+  </body>
+</html>
